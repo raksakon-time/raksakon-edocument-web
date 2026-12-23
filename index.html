@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<base target="_top">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#2A3C76">
+<title>E-Document | ระบบสารบรรณ รพ.รักษ์สกล</title>
+<!-- ติดตั้งเป็นแอปบนมือถือ (manifest / ไอคอน / sw.js อยู่โฟลเดอร์เดียวกับไฟล์นี้บน GitHub Pages) -->
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="48x48" href="favicon-48.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="RSdoc">
+<meta name="application-name" content="RSdoc">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#2A3C76;--coral:#FE696E;--peri:#89A0CF;--bg:#F1F2F6;--tx:#1f2a4d;--mu:#7a85a3;--line:#dfe3ef;--fl:#cfd6ea;
+--cta:linear-gradient(95deg,#FE696E 0%,#9a4f80 52%,#2A3C76 100%);--sh:0 6px 22px rgba(42,60,118,.09)}
+*{box-sizing:border-box;margin:0}
+body{font:16px/1.5 Sarabun,system-ui,sans-serif;color:var(--tx);background:var(--bg);-webkit-font-smoothing:antialiased}
+.hide{display:none!important}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:disabled{cursor:wait;opacity:.7}
+:focus-visible{outline:2px solid var(--coral);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+.spn{width:18px;height:18px;border:2.5px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:sp .8s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+.grab{display:block;width:44px;height:4px;border-radius:2px;background:#cdd4e8;margin:0 auto 20px}
+
+/* ---------- ฟอร์ม ---------- */
+.f{position:relative;margin-top:18px}
+.f label{position:absolute;left:12px;top:-9px;padding:0 6px;background:#fff;font-size:12px;font-weight:600;color:var(--navy);z-index:1;line-height:1.4}
+.f input,.f textarea,.f select{width:100%;border:1.5px solid var(--fl);border-radius:12px;padding:13px 14px;font:inherit;background:#fff;color:var(--tx);outline:0;resize:none;transition:.15s}
+.f :is(input,textarea,select):focus{border-color:var(--navy);box-shadow:0 0 0 3px rgba(42,60,118,.12)}
+.f input[readonly]{background:var(--bg);font-weight:700;color:var(--navy)}
+.drop{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:16px;padding:13px;border:1.5px dashed #b7c2e0;border-radius:12px;color:var(--mu);font-size:14px;cursor:pointer;transition:.2s;text-align:center;word-break:break-all}
+.drop:hover,.drop.has{border-color:var(--navy);color:var(--navy);background:#f7f8fc}.drop input{display:none}
+.cta{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:50px;margin-top:22px;border-radius:25px;background:var(--cta);color:#fff;font-weight:700;font-size:16px;box-shadow:0 8px 20px rgba(254,105,110,.28);transition:.2s}
+.cta:hover:not(:disabled){filter:brightness(1.06);transform:translateY(-1px)}
+.ghost{width:100%;height:44px;margin-top:10px;border-radius:22px;background:var(--bg);color:var(--navy);font-weight:600}
+.btn{height:44px;padding:0 22px;border-radius:22px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn.t{background:var(--bg);color:var(--navy)}.btn.a{background:var(--cta);color:#fff}
+
+/* ---------- Login 2 ฝั่ง ---------- */
+#login{position:fixed;inset:0;z-index:40;overflow:auto;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(420px,1fr);background:#fff}
+.lh{position:relative;overflow:hidden;color:#fff;display:flex;flex-direction:column;padding:40px 56px;
+background:radial-gradient(circle at 12% 10%,rgba(254,105,110,.38),transparent 36%),radial-gradient(circle at 95% 92%,rgba(137,160,207,.5),transparent 40%),linear-gradient(165deg,#1d2b5a,#2A3C76 65%,#3a4f93)}
+.lh::after{content:"";position:absolute;right:-180px;top:50%;width:520px;height:520px;border-radius:50%;transform:translateY(-50%);
+background:radial-gradient(circle,transparent 58%,rgba(255,255,255,.07) 58.5%,rgba(255,255,255,.07) 70%,transparent 70.5%);pointer-events:none}
+.lb{display:flex;align-items:center;gap:12px;font-weight:700;position:relative;z-index:1}
+.lb img{width:48px;height:48px;border-radius:14px;object-fit:cover;background:#fff;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+.lb small{display:block;font-weight:400;color:#c3cdea;font-size:13px;line-height:1.2}
+.lm{flex:1;display:flex;flex-direction:column;justify-content:center;max-width:480px;padding:40px 0;position:relative;z-index:1}
+.lm h1{font-size:46px;font-weight:800;line-height:1.12;letter-spacing:-.5px}
+.lm>p{color:#c3cdea;margin-top:14px;font-size:17px;max-width:420px}
+.lf{list-style:none;padding:0;margin-top:36px;display:grid;gap:16px}
+.lf li{display:flex;align-items:center;gap:14px;font-size:15px}
+.lf .ic{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:rgba(255,255,255,.12);flex:none}
+.lf b{display:block;font-weight:600}.lf span{font-size:13px;color:#c3cdea}
+.lc{font-size:12px;color:#aab6da;position:relative;z-index:1}
+.lr{display:flex;align-items:center;justify-content:center;padding:40px 32px;background:#fff}
+.ls{width:100%;max-width:380px}
+.ls h2{font-size:30px;color:var(--navy);font-weight:800;line-height:1.2}.ls>p{color:var(--mu);font-size:15px;margin-top:4px}
+.ck{display:flex;align-items:center;gap:8px;margin-top:16px;font-size:13px;color:var(--mu);cursor:pointer}.ck input{accent-color:var(--navy);width:16px;height:16px}
+.pw{position:relative}.pw input{padding-right:48px}
+.eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:var(--mu)}.eye:hover{background:var(--bg);color:var(--navy)}
+.ft{text-align:center;font-size:12px;color:var(--mu);margin-top:22px}
+.ls .grab{display:none;margin:0 auto 18px}
+
+/* จอแคบ: ฝั่งแบรนด์ย่อเป็นส่วนหัว ฟอร์มเป็นแผ่นซ้อนขึ้นมา */
+@media(max-width:900px){
+  #login{grid-template-columns:1fr;grid-template-rows:auto 1fr;background:#2A3C76}
+  .lh{padding:28px 24px 64px;align-items:center;text-align:center}
+  .lh::after,.lf,.lc{display:none}
+  .lb{flex-direction:column;gap:14px}.lb img{width:72px;height:72px;border-radius:20px}
+  .lm{padding:14px 0 0;align-items:center}.lm h1{font-size:28px}.lm>p{font-size:14px;margin-top:6px}
+  .lr{border-radius:30px 30px 0 0;margin-top:-34px;position:relative;align-items:flex-start;padding:14px 24px 32px}
+  .ls .grab{display:block}.ls{max-width:460px}.ls h2{font-size:24px}
+}
+
+
+/* ---------- ส่วนหัว ---------- */
+.hero{background:radial-gradient(circle at 88% 0,rgba(137,160,207,.45),transparent 40%),linear-gradient(165deg,#1d2b5a 0%,#2A3C76 62%,#364a8d 100%);color:#fff;padding:16px 0 74px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.4px}
+.brand img{width:38px;height:38px;border-radius:11px;object-fit:cover;background:#fff}
+.me{display:flex;align-items:center;gap:6px}
+.me .nm{text-align:right;line-height:1.2;margin-right:6px;font-weight:600;font-size:14px}.me .nm small{display:block;color:#c3cdea;font-weight:400;font-size:12px}
+.rb{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.12);transition:.2s}.rb:hover{background:rgba(255,255,255,.22)}
+.av{width:40px;height:40px;border-radius:50%;background:var(--coral);display:grid;place-items:center;font-weight:700}
+.hello{margin:26px 0 20px}.hello h1{font-size:26px;line-height:1.25;font-weight:700}.hello p{color:#c3cdea;font-size:14px}
+.gr{display:flex;align-items:center;gap:36px;flex-wrap:wrap}
+.ring{--p:0;width:152px;height:152px;border-radius:50%;position:relative;display:grid;place-items:center;flex:none;background:conic-gradient(from 0deg,var(--peri),var(--coral) calc(var(--p)*1%),rgba(255,255,255,.15) 0)}
+.ring::before{content:"";position:absolute;inset:13px;border-radius:50%;background:#26366d}
+.ring div{position:relative;text-align:center;line-height:1.15}.ring b{font-size:34px;font-weight:800}.ring small{display:block;font-size:12px;color:#c3cdea}
+.sts{flex:1;min-width:260px;display:grid;grid-template-columns:repeat(3,1fr)}
+.st{padding:4px 22px;border-left:1px solid rgba(255,255,255,.18)}.st:first-child{border:0;padding-left:0}
+.st b{display:block;font-size:34px;line-height:1.1;font-weight:800}.st span{font-size:13px;color:#c3cdea}
+.st:nth-child(2) b{color:#b9c9f0}.st:nth-child(3) b{color:#ffb3b6}
+.yr{align-self:flex-start;background:rgba(255,255,255,.14);color:#fff;border:0;border-radius:20px;padding:8px 14px;font:600 14px Sarabun,sans-serif;outline:0;cursor:pointer}.yr option{color:#000}
+
+/* ---------- เนื้อหา ---------- */
+.sheet{position:relative;margin-top:-34px;border-radius:30px 30px 0 0;background:var(--bg);padding:12px 0 90px}
+.grid{display:grid;grid-template-columns:340px minmax(0,1fr);gap:22px;align-items:start}
+.card{background:#fff;border-radius:22px;box-shadow:var(--sh);padding:22px}
+.card h2{font-size:19px;font-weight:700;color:var(--navy)}
+.form{position:sticky;top:16px;scroll-margin-top:16px}
+.tt{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 26px}
+.tt label{position:relative;cursor:pointer}.tt input{position:absolute;opacity:0}
+.tl{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 8px;border-radius:18px;background:var(--bg);color:var(--mu);font-size:13px;font-weight:600;transition:.2s}
+.tl .ic{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:#fff;color:var(--navy)}
+.tt input:checked+.tl{background:var(--navy);color:#fff;box-shadow:0 8px 18px rgba(42,60,118,.28)}.tt input:checked+.tl .ic{background:rgba(255,255,255,.16);color:#fff}
+.tt input:focus-visible+.tl{outline:2px solid var(--coral);outline-offset:2px}
+.tt input:disabled:not(:checked)+.tl{opacity:.4;cursor:not-allowed}
+
+/* กราฟ */
+.chart .hd{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.lg{display:flex;gap:14px;font-size:12px;color:var(--mu)}.lg i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px}
+#bars{display:flex;margin-top:6px}
+.m{flex:1;padding:28px 0 0;position:relative;text-align:center;min-width:0}
+.pr{height:104px;display:flex;align-items:flex-end;justify-content:center;gap:3px}
+.m i{flex:0 0 clamp(5px,26%,13px);min-height:3px;border-radius:6px 6px 2px 2px;opacity:.32;transition:.25s}
+.m .a{background:var(--peri)}.m .b{background:var(--navy)}.m.on i{opacity:1}
+.m.on::before{content:attr(data-t);position:absolute;top:2px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;font:700 11px Sarabun,sans-serif;padding:2px 9px;border-radius:10px}
+.m small{display:block;margin-top:6px;font-size:11px;color:var(--mu);white-space:nowrap}.m.on small{color:var(--navy);font-weight:700}
+
+/* ตัวกรอง */
+.tiles{display:flex;gap:12px;margin:20px 0 14px;overflow-x:auto;padding-bottom:4px}
+.tile{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:12px;color:var(--mu);font-weight:600;min-width:64px}
+.tile .ic{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;background:#fff;color:var(--navy);box-shadow:var(--sh);transition:.2s}
+.tile.on{color:var(--navy)}.tile.on .ic{background:var(--navy);color:#fff;box-shadow:0 8px 18px rgba(42,60,118,.3)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.chip{padding:7px 18px;border-radius:20px;background:#e6e9f4;color:var(--navy);font-size:14px;font-weight:600;white-space:nowrap;transition:.2s}.chip.on{background:var(--navy);color:#fff}
+.bar{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:16px 0}
+.sr{position:relative;flex:1;min-width:200px;max-width:360px}.sr svg{position:absolute;left:15px;top:12px;color:var(--mu)}
+.sr input{width:100%;height:44px;border:0;border-radius:22px;background:#fff;padding:0 16px 0 44px;font:inherit;font-size:14px;outline:0;box-shadow:var(--sh)}.sr input:focus{box-shadow:0 0 0 2px var(--navy)}
+.pg{display:flex;align-items:center;gap:6px}.pg b{font-size:14px;color:var(--mu);min-width:40px;text-align:center}
+.pill{height:44px;padding:0 18px;border-radius:22px;background:#fff;color:var(--navy);font-weight:600;font-size:14px;display:inline-flex;align-items:center;gap:8px;box-shadow:var(--sh)}
+.rd{width:44px;height:44px;border-radius:50%;background:#fff;color:var(--navy);display:grid;place-items:center;box-shadow:var(--sh)}
+
+/* ปุ่มจัดการ */
+.ac{display:flex;gap:2px}.ac :is(button,a){width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:var(--mu);transition:.2s}
+.ac :is(button,a):hover{background:var(--bg);color:var(--navy)}.ac .dl:hover{color:var(--coral)}.ac svg{width:18px;height:18px}
+.tag{font-size:12px;font-weight:600;color:var(--mu)}
+.empty{text-align:center;color:var(--mu);padding:40px}
+
+/* ตาราง */
+.tblw{padding:0;overflow:hidden}.tblw>div{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th{font-weight:600;font-size:13px;color:var(--mu);text-align:left;padding:14px 16px;border-bottom:1px solid var(--line)}
+td{padding:12px 16px;border-bottom:1px solid var(--line);font-size:14px;vertical-align:middle}
+tbody tr:last-child td{border-bottom:0}tbody tr:hover{background:#f7f8fb}tr.dim{opacity:.55}
+.c{text-align:center}.r{text-align:right}.nw{white-space:nowrap}.tt2{max-width:280px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+td small{font-size:12px;color:var(--mu)}td .ac{justify-content:flex-end}td.c .ac{justify-content:center}small.err{color:#d6454b;font-weight:600}.mut{color:#c3cad9}
+.st0,.st1,.st2{display:inline-block;padding:3px 12px;border-radius:12px;font-size:12px;font-weight:700;white-space:nowrap}
+.st0{background:#FFE3E4;color:#D6454B}.st1{background:#E3E9F7;color:var(--navy)}.st2{background:#ECEDF2;color:var(--mu);text-decoration:line-through}
+.in{color:#4f67a8;font-weight:600}.out{color:#e0555a;font-weight:600}
+
+.fab{display:none;position:fixed;right:18px;bottom:22px;width:56px;height:56px;border-radius:50%;background:var(--cta);color:#fff;place-items:center;box-shadow:0 10px 24px rgba(254,105,110,.4);z-index:20}
+
+/* ป๊อปอัพ / แจ้งเตือน / แถบโหลด */
+dialog{margin:auto;border:0;border-radius:24px;padding:24px;width:min(92vw,400px);color:var(--tx);box-shadow:0 12px 40px rgba(29,43,90,.35)}
+dialog::backdrop{background:rgba(29,43,90,.5);backdrop-filter:blur(3px)}
+dialog h3{font-size:21px;font-weight:700;color:var(--navy);text-align:center;margin-bottom:8px}dialog p{text-align:center;color:var(--mu)}
+.act{display:flex;justify-content:center;gap:10px;margin-top:24px}.act .btn{flex:1}
+.dhd{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid var(--line)}.dhd h3{margin:0;font-size:18px}
+.dhd button{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:var(--mu)}.dhd button:hover{background:var(--bg)}
+#snack{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%) scale(.9);opacity:0;pointer-events:none;z-index:999;background:var(--navy);color:#fff;padding:16px 28px;border-radius:18px;box-shadow:0 12px 36px rgba(29,43,90,.4);transition:.2s;width:max-content;max-width:min(90vw,420px);text-align:center;font-weight:600}
+#snack.show{transform:translate(-50%,-50%) scale(1);opacity:1}#snack.err{background:var(--coral)}
+#pbar{position:fixed;inset:0 0 auto;height:3px;z-index:99;overflow:hidden;opacity:0;transition:.2s;background:rgba(137,160,207,.3)}
+#pbar.on{opacity:1}#pbar::after{content:"";position:absolute;top:0;bottom:0;width:40%;background:var(--coral);animation:ld 1s infinite ease-in-out}@keyframes ld{from{left:-40%}to{left:100%}}
+
+@media(max-width:940px){.grid{grid-template-columns:minmax(0,1fr)}.form{position:static;order:2}.me .nm{display:none}.sts{min-width:0}.fab{display:grid}}
+@media(max-width:560px){.hero{padding-bottom:68px}.hello h1{font-size:22px}.gr{display:grid;grid-template-columns:auto 1fr;gap:20px}.yr{grid-column:1/-1;order:-1;justify-self:start}
+.ring{width:124px;height:124px}.ring b{font-size:28px}.st{padding:2px 10px}.st b{font-size:24px}.wrap{padding:0 16px}.card{padding:18px}.tblw{padding:0}.tt2{max-width:180px}th,td{padding-left:12px;padding-right:12px}
+.sr{flex:1 1 100%;max-width:none;min-width:0}.pg{width:100%;justify-content:space-between}.pill span{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation-duration:.01s!important}}
+
+/* ---------- พิมพ์: แสดงเฉพาะส่วนที่เลือกผ่าน data-print ---------- */
+#printArea,#stamp{display:none}
+.ph{display:flex;align-items:center;gap:16px;padding-bottom:10px;margin-bottom:12px;border-bottom:2px solid #2A3C76}.ph img{height:64px;width:64px;object-fit:cover;border-radius:10px}
+.ph div{flex:1;text-align:center;padding-right:64px}.ph small{font-size:12pt;color:#2A3C76}.ph h2{font-size:20pt;line-height:1.25;color:#2A3C76}.ph p{font-size:12pt;color:#333}
+.pt{width:100%;table-layout:fixed;border-collapse:collapse;color:#000;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.pt th,.pt td{border:1px solid #555;padding:5px 7px;font-size:inherit;vertical-align:top;word-break:break-word;background:none;color:#000}
+.pt th{background:#E3E9F7;color:#2A3C76;font-weight:700;text-align:center;vertical-align:middle}
+.pt tbody tr:nth-child(even) td{background:#F6F7FA}.pt thead{display:table-header-group}.pt tr{break-inside:avoid}
+.lsp .pt{font-size:14pt}.pvp .pt{font-size:12pt}
+.pf{margin-top:12px;display:flex;justify-content:space-between;gap:12px;font-size:11pt;color:#333}
+#stamp{position:fixed;top:0;right:0;width:7cm;padding:15px;color:#2A3C76;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+#stamp .s1{display:flex;align-items:center;gap:8px;margin-bottom:8px}#stamp img{height:36px;width:36px;border-radius:6px;object-fit:cover}#stamp .s1 b{font-size:20px;font-weight:800}#stamp .s2{font-size:16px;line-height:1.5}
+@media print{body{background:#fff!important}
+body[data-print]>*{display:none!important}
+body[data-print=report]>#printArea,body[data-print=stamp]>#stamp{display:block!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-in" viewBox="0 0 24 24"><path d="M12 5v14M19 12l-7 7-7-7"/></symbol>
+<symbol id="i-out" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></symbol>
+<symbol id="i-all" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></symbol>
+<symbol id="i-print" viewBox="0 0 24 24"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></symbol>
+<symbol id="i-edit" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+<symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8"/></symbol>
+<symbol id="i-hist" viewBox="0 0 24 24"><path d="M3 3v5h5"/><path d="M3.05 13A9 9 0 1 0 6 5.3L3 8"/><path d="M12 7v5l4 2"/></symbol>
+<symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></symbol>
+<symbol id="i-stamp" viewBox="0 0 24 24"><path d="M12 3a3 3 0 0 0-3 3c0 2 1 3 1 5H7a2 2 0 0 0-2 2v2h14v-2a2 2 0 0 0-2-2h-3c0-2 1-3 1-5a3 3 0 0 0-3-3z"/><path d="M5 21h14"/></symbol>
+<symbol id="i-l" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+<symbol id="i-r" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-clip" viewBox="0 0 24 24"><path d="m21.4 11-9.2 9.2a5.5 5.5 0 0 1-7.8-7.8l9.2-9.2a3.7 3.7 0 0 1 5.2 5.2l-9.2 9.2a1.8 1.8 0 0 1-2.6-2.6l8.5-8.5"/></symbol>
+<symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></symbol>
+<symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M8 17v-5M13 17V8M18 17v-9"/></symbol>
+<symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="i-eyeoff" viewBox="0 0 24 24"><path d="M9.9 4.2A9.9 9.9 0 0 1 12 4c6.5 0 10 8 10 8a17 17 0 0 1-2.2 3.2M6.6 6.6C3.9 8.4 2 12 2 12s3.5 8 10 8a9.7 9.7 0 0 0 5.4-1.6M2 2l20 20M14.1 14.1a3 3 0 0 1-4.2-4.2"/></symbol>
+</defs></svg>
+<div id="pbar"></div>
+
+<!-- ================= Login ================= -->
+<div id="login">
+  <section class="lh">
+    <div class="lb"><img src="https://i.postimg.cc/pXHW7T4D/Squre-profile-pink-bg.jpg" alt="โลโก้ รพ."><div>โรงพยาบาลรักษ์สกล<small>งานสารบรรณ</small></div></div>
+    <div class="lm">
+      <h1>Enterprise<br>Document Flow</h1>
+      <p>ระบบบริหารจัดการงานเอกสารและสารบรรณอิเล็กทรอนิกส์</p>
+      <ul class="lf">
+        <li><span class="ic"><svg class="i"><use href="#i-in"/></svg></span><div><b>ลงทะเบียนหนังสือรับ-ส่ง</b><span>ออกเลขที่หนังสืออัตโนมัติ RS-ID / RS-OD</span></div></li>
+        <li><span class="ic"><svg class="i"><use href="#i-stamp"/></svg></span><div><b>พิมพ์ตราปั๊มและทะเบียนคุม</b><span>จัดหน้า A4 พร้อมพิมพ์</span></div></li>
+        <li><span class="ic"><svg class="i"><use href="#i-chart"/></svg></span><div><b>สถิติรายเดือนและรายปี</b><span>ติดตามงานที่ค้างและดำเนินการแล้ว</span></div></li>
+      </ul>
+    </div>
+    <div class="lc">© 2026 Enterprise Document System</div>
+  </section>
+
+  <section class="lr">
+    <form class="ls" id="lf">
+      <i class="grab"></i>
+      <h2>เข้าสู่ระบบ</h2><p>กรอกข้อมูลบัญชีผู้ใช้งานของคุณ</p>
+      <div class="f" style="margin-top:28px"><label for="lu">ชื่อผู้ใช้งาน</label><input id="lu" required autocomplete="username"></div>
+      <div class="f pw"><label for="lp">รหัสผ่าน</label><input id="lp" type="password" required autocomplete="current-password">
+        <button type="button" class="eye" id="eye" aria-label="แสดงรหัสผ่าน" title="แสดงรหัสผ่าน"><svg class="i"><use href="#i-eye"/></svg></button></div>
+      <label class="ck"><input type="checkbox" id="rm">จดจำการเข้าสู่ระบบบนเครื่องนี้ 7 วัน</label>
+      <button class="cta" id="bl"><span>เข้าสู่ระบบ</span><svg class="i"><use href="#i-arrow"/></svg></button>
+      <div class="ft">ลืมรหัสผ่าน ติดต่อผู้ดูแลระบบ</div>
+    </form>
+  </section>
+</div>
+
+<!-- ================= App ================= -->
+<div id="app" class="hide">
+<header class="hero"><div class="wrap">
+  <div class="top">
+    <div class="brand"><img src="https://i.postimg.cc/pXHW7T4D/Squre-profile-pink-bg.jpg" alt="โลโก้ รพ.">E-DOCUMENT</div>
+    <div class="me"><div class="nm"><span id="un"></span><small id="ur"></small></div>
+      <button class="rb" id="bh" title="ประวัติการเข้าใช้งาน" aria-label="ประวัติการเข้าใช้งาน"><svg class="i"><use href="#i-hist"/></svg></button>
+      <button class="rb" id="bo" title="ออกจากระบบ" aria-label="ออกจากระบบ"><svg class="i"><use href="#i-logout"/></svg></button>
+      <div class="av" id="av" aria-hidden="true"></div></div>
+  </div>
+  <div class="hello"><h1 id="hi"></h1><p>ภาพรวมงานสารบรรณ รพ.รักษ์สกล</p></div>
+  <div class="gr">
+    <div class="ring" id="ring" role="img"><div><b id="rp">0%</b><small>ดำเนินการแล้ว</small></div></div>
+    <div class="sts">
+      <div class="st"><b id="nA">0</b><span>ทั้งหมด</span></div>
+      <div class="st"><b id="nI">0</b><span>รับเข้า</span></div>
+      <div class="st"><b id="nO">0</b><span>ส่งออก</span></div>
+    </div>
+    <select class="yr" id="yr" aria-label="เลือกปี"></select>
+  </div>
+</div></header>
+
+<main class="sheet"><div class="wrap">
+  <i class="grab"></i>
+  <div class="grid">
+    <aside class="card form" id="form">
+      <h2 id="ft">ลงทะเบียนเอกสาร</h2>
+      <form id="df" autocomplete="off">
+        <div class="tt">
+          <label><input type="radio" name="type" value="รับ" checked><span class="tl"><span class="ic"><svg class="i"><use href="#i-in"/></svg></span>หนังสือรับ</span></label>
+          <label><input type="radio" name="type" value="ส่ง"><span class="tl"><span class="ic"><svg class="i"><use href="#i-out"/></svg></span>หนังสือส่ง</span></label>
+        </div>
+        <div class="f hide" id="stg" style="margin-bottom:18px"><label for="st">สถานะ</label><select id="st"><option>รอดำเนินการ</option><option>ดำเนินการแล้ว</option><option>ยกเลิก</option></select></div>
+        <div class="f" style="margin-top:0"><label for="no">เลขที่หนังสือ (อัตโนมัติ)</label><input id="no" readonly></div>
+        <div class="f"><label for="dd">ลงวันที่</label><input type="date" id="dd" required></div>
+        <div class="f"><label for="ti">เรื่อง / หัวข้อ</label><textarea id="ti" rows="2" required placeholder="ระบุเรื่องของหนังสือ"></textarea></div>
+        <div class="f"><label for="de">หน่วยงาน (จาก/ถึง)</label><input id="de" required placeholder="เช่น สำนักงานสาธารณสุขจังหวัด"></div>
+        <label class="drop" id="fg"><input type="file" id="fi" accept=".pdf,image/*"><svg class="i"><use href="#i-clip"/></svg><span id="fn">แนบไฟล์ PDF / รูปภาพ (ไม่เกิน 5MB)</span></label>
+        <button class="cta" id="bs"><span id="bst">บันทึกข้อมูล</span><svg class="i"><use href="#i-arrow"/></svg></button>
+        <button type="button" class="ghost hide" id="bc">ยกเลิกการแก้ไข</button>
+      </form>
+    </aside>
+
+    <section>
+      <div class="card chart">
+        <div class="hd"><h2 id="ct">สถิติรายเดือน</h2>
+          <div class="lg"><span><i style="background:var(--peri)"></i>รับเข้า</span><span><i style="background:var(--navy)"></i>ส่งออก</span></div></div>
+        <div id="bars"></div>
+      </div>
+
+      <div class="tiles" id="tiles">
+        <button class="tile on" data-t=""><span class="ic"><svg class="i"><use href="#i-all"/></svg></span>ทั้งหมด</button>
+        <button class="tile" data-t="รับ"><span class="ic"><svg class="i"><use href="#i-in"/></svg></span>หนังสือรับ</button>
+        <button class="tile" data-t="ส่ง"><span class="ic"><svg class="i"><use href="#i-out"/></svg></span>หนังสือส่ง</button>
+      </div>
+      <div class="chips" id="chips">
+        <button class="chip on" data-s="">ทั้งหมด</button><button class="chip" data-s="รอดำเนินการ">รอดำเนินการ</button>
+        <button class="chip" data-s="ดำเนินการแล้ว">ดำเนินการแล้ว</button><button class="chip" data-s="ยกเลิก">ยกเลิก</button>
+      </div>
+
+      <div class="bar">
+        <div class="sr"><svg class="i"><use href="#i-search"/></svg><input id="q" placeholder="ค้นหาเลขที่ / เรื่อง / หน่วยงาน" aria-label="ค้นหา"></div>
+        <div class="pg">
+          <button class="pill" id="bp"><svg class="i"><use href="#i-print"/></svg><span>พิมพ์รายงาน</span></button>
+          <button class="rd" id="pv" aria-label="หน้าก่อนหน้า"><svg class="i"><use href="#i-l"/></svg></button><b id="pg">1/1</b>
+          <button class="rd" id="nx" aria-label="หน้าถัดไป"><svg class="i"><use href="#i-r"/></svg></button>
+        </div>
+      </div>
+      <div id="list">
+        <div class="card tblw"><div><table>
+          <thead><tr><th>ข้อมูลเอกสาร</th><th>เรื่อง / หน่วยงาน</th><th class="c">สถานะ</th><th class="c">ไฟล์</th><th class="r">จัดการ</th></tr></thead>
+          <tbody id="tb"></tbody></table></div></div>
+      </div>
+    </section>
+  </div>
+</div></main>
+<button class="fab" id="fab" aria-label="ลงทะเบียนเอกสารใหม่"><svg class="i" style="width:26px;height:26px"><use href="#i-plus"/></svg></button>
+</div>
+
+<!-- ================= Dialogs ================= -->
+<dialog id="dc"><h3 id="cT"></h3><p id="cX"></p><div class="act"><button class="btn t" onclick="$('dc').close('no')">ไม่</button><button class="btn a" id="cOk" onclick="$('dc').close('ok')">ตกลง</button></div></dialog>
+
+<dialog id="dp">
+  <h3>ตั้งค่าการพิมพ์รายงาน</h3>
+  <div class="f" style="margin-top:22px"><label for="rt">ประเภท</label><select id="rt"><option value="ทั้งหมด">ทั้งหมด</option><option value="รับ">หนังสือรับ</option><option value="ส่ง">หนังสือส่ง</option></select></div>
+  <div class="f"><label for="ro">แนวกระดาษ</label><select id="ro"><option value="A4 landscape">แนวนอน (Landscape)</option><option value="A4 portrait">แนวตั้ง (Portrait)</option></select></div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px"><div class="f"><label for="rs">ตั้งแต่</label><input type="date" id="rs"></div><div class="f"><label for="re">ถึง</label><input type="date" id="re"></div></div>
+  <div class="act"><button class="btn t" onclick="$('dp').close()">ยกเลิก</button><button class="btn a" id="go">พิมพ์</button></div>
+</dialog>
+
+<dialog id="dh" style="width:min(94vw,540px);padding:0">
+  <div class="dhd"><h3>ประวัติการเข้าใช้งาน</h3><button onclick="$('dh').close()" aria-label="ปิด"><svg class="i"><use href="#i-x"/></svg></button></div>
+  <div style="max-height:60vh;overflow:auto"><table><tbody id="hb"></tbody></table></div>
+</dialog>
+
+<div id="snack" role="status" aria-live="polite"></div>
+
+<!-- ================= Print ================= -->
+<div id="printArea" class="lsp">
+  <div class="ph"><img src="https://i.postimg.cc/pXHW7T4D/Squre-profile-pink-bg.jpg" alt=""><div><small>รพ.รักษ์สกล</small><h2 id="ptt"></h2><p id="psub"></p></div></div>
+  <table class="pt"><colgroup><col style="width:6%"><col style="width:13%"><col style="width:11%"><col style="width:32%"><col style="width:20%"><col style="width:8%"><col style="width:10%"></colgroup>
+  <thead><tr><th>ลำดับ</th><th>เลขที่</th><th>ลงวันที่</th><th>เรื่อง</th><th>หน่วยงาน</th><th>ประเภท</th><th>สถานะ</th></tr></thead><tbody id="pb"></tbody></table>
+  <div class="pf"><span id="psum"></span><span id="pby"></span></div>
+</div>
+<div id="stamp">
+  <div class="s1"><img src="https://i.postimg.cc/pXHW7T4D/Squre-profile-pink-bg.jpg" alt=""><b>รพ.รักษ์สกล</b></div>
+  <div class="s2"><div><span id="sl"></span>: <b id="sn"></b></div><div>วันที่: <b id="sd"></b></div></div>
+</div>
+<style id="pgStyle"></style>
+
+<script>
+const $=id=>document.getElementById(id),$$=s=>[...document.querySelectorAll(s)];
+const PER=10,KEY='edoc_t',DONE='ดำเนินการแล้ว',WAIT='รอดำเนินการ',CANCEL='ยกเลิก';
+const MON=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=d=>{if(!d)return'';const[y,m,x]=d.split('-');return x+'/'+m+'/'+(+y+543)};   // แสดงเป็น พ.ศ.
+const ic=n=>`<svg class="i"><use href="#i-${n}"/></svg>`;
+const store={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}};
+const typeVal=()=>document.querySelector('input[name=type]:checked').value;
+let token='',user={},all=[],view=[],page=1,editNo=null,pending=0,tq,tt,ysel=String(new Date().getFullYear()),msel=null;
+const fl={t:'',s:'',q:''};
+
+// ---------- UI helpers ----------
+const busy=on=>{pending+=on?1:-1;$('pbar').classList.toggle('on',pending>0)};
+function toast(m,t,ms){const s=$('snack');s.textContent=m;s.className='show '+(t||'');clearTimeout(tt);tt=setTimeout(()=>s.className='',ms||2800)}
+const fail=e=>{if(!e.silent)toast(String(e.message||e).replace(/^Error:\s*/,''),'err')};
+function ask(title,text,okText){$('cT').textContent=title;$('cX').textContent=text;$('cOk').textContent=okText||'ตกลง';const d=$('dc');d.returnValue='';d.showModal();
+  return new Promise(r=>d.addEventListener('close',()=>r(d.returnValue==='ok'),{once:true}))}
+
+// ---------- เรียก backend (แนบ token อัตโนมัติ) ----------
+/* ลิงก์ Web app (ลงท้าย /exec) ใช้เมื่อเปิดหน้านี้จาก GitHub Pages
+   ถ้าเปิดผ่านลิงก์ Apps Script โดยตรง ระบบเรียกเซิร์ฟเวอร์เองโดยไม่ใช้ค่านี้ */
+const API_URL='';
+const inGAS=()=>!!(window.google&&google.script&&google.script.run);
+function run(fn,...a){
+  if(inGAS())return new Promise((ok,no)=>google.script.run.withSuccessHandler(ok).withFailureHandler(no)[fn](...a));
+  if(!API_URL)return Promise.reject(new Error('ยังไม่ได้ตั้งค่า API_URL ในไฟล์ index.html'));
+  const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),60000);
+  return fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn,args:a}),signal:ctl.signal})   // text/plain = ไม่เกิด CORS preflight
+    .then(r=>{if(!r.ok)throw new Error('เซิร์ฟเวอร์ตอบกลับผิดปกติ (HTTP '+r.status+')');return r.json()})
+    .then(r=>{if(r&&r.__error)throw new Error(r.__error);return r})
+    .catch(e=>{throw e.name==='AbortError'?new Error('เซิร์ฟเวอร์ใช้เวลานานเกินไป กรุณาลองใหม่'):e})
+    .finally(()=>clearTimeout(t));
+}
+async function api(fn,...a){
+  busy(1);
+  try{return await run(fn,token,...a)}
+  catch(e){if(/SESSION_EXPIRED/.test(e.message)){e.silent=true;toLogin('เซสชันหมดอายุ กรุณาเข้าสู่ระบบใหม่')}throw e}
+  finally{busy(0)}
+}
+async function act(fn,...a){const r=await api(fn,...a);if(r.status!=='success')throw new Error(r.message);return r}
+
+// ---------- Auth ----------
+function loginBusy(on,txt){const b=$('bl');b.disabled=on;b.innerHTML=on?'<span class="spn"></span><span>'+txt+'</span>':'<span>เข้าสู่ระบบ</span>'+ic('arrow')}
+function enter(t,u){
+  token=t;user=u;
+  $('un').textContent=u.name;$('ur').textContent='Role: '+u.role;$('hi').textContent='สวัสดี, '+u.name;$('av').textContent=(u.name||'?').trim().charAt(0);
+  $('login').classList.add('hide');$('app').classList.remove('hide');resetForm();loadData();
+}
+$('lf').onsubmit=async e=>{
+  e.preventDefault();loginBusy(true,'กำลังตรวจสอบ');
+  try{
+    const r=await run('verifyLogin',$('lu').value.trim(),$('lp').value,$('rm').checked);
+    if(r&&r.status==='success'){store.set(KEY,$('rm').checked?r.token:null);enter(r.token,r.user)}
+    else toast(r?r.message:'ข้อมูลไม่ถูกต้อง','err');
+  }catch(x){toast('เชื่อมต่อระบบหลังบ้านล้มเหลว: '+x.message,'err')}
+  finally{loginBusy(false)}
+};
+$('eye').onclick=()=>{const p=$('lp'),show=p.type==='password';p.type=show?'text':'password';
+  const t=show?'ซ่อนรหัสผ่าน':'แสดงรหัสผ่าน';$('eye').innerHTML=ic(show?'eyeoff':'eye');$('eye').setAttribute('aria-label',t);$('eye').title=t};
+function toLogin(msg){token='';user={};all=view=[];store.set(KEY,null);$('lf').reset();$('lp').type='password';$('eye').innerHTML=ic('eye');$('app').classList.add('hide');$('login').classList.remove('hide');if(msg)toast(msg)}
+$('bo').onclick=async()=>{if(await ask('ออกจากระบบ?','คุณต้องการออกจากระบบใช่หรือไม่')){run('logout',token).catch(()=>{});toLogin()}};
+(async()=>{   // เข้าระบบอัตโนมัติถ้าเคยเลือก "จดจำ"
+  const t=store.get(KEY);if(!t)return;
+  loginBusy(true,'กำลังเข้าสู่ระบบ');
+  try{enter(t,await run('whoami',t))}catch(e){store.set(KEY,null)}finally{loginBusy(false)}
+})();
+
+// ---------- ข้อมูล / รายการ ----------
+async function loadData(){try{all=await api('getData');filter(true);stats()}catch(e){fail(e)}}
+function filter(keepPage){
+  view=all.filter(r=>(!fl.t||r.type===fl.t)&&(!fl.s||r.status===fl.s)&&(!fl.q||(r.docNo+' '+r.title+' '+r.dept).toLowerCase().includes(fl.q)));
+  if(!keepPage)page=1;render();
+}
+const fileA=r=>/^https:\/\//.test(r.fileUrl)?`<a href="${esc(r.fileUrl)}" target="_blank" rel="noopener" title="ดูไฟล์แนบ" aria-label="ดูไฟล์แนบ">${ic('file')}</a>`:'';
+const acts=r=>{if(r.status===CANCEL)return '<small class="err">ยกเลิกแล้ว</small>';
+  const n=esc(r.docNo),b=(a,i,t,c)=>`<button${c?` class="${c}"`:''} data-a="${a}" data-no="${n}" title="${t}" aria-label="${t}">${ic(i)}</button>`;
+  return `<div class="ac">${b('stamp','stamp','พิมพ์ตราปั๊ม')+b('edit','edit','แก้ไข')+b('del','x','ยกเลิกเอกสาร','dl')}</div>`};
+const rowHtml=r=>{
+  const x=r.status===CANCEL,s=x?2:r.status===DONE?1:0,f=fileA(r);
+  return `<tr class="${x?'dim':''}"><td class="nw"><b>${esc(r.docNo)}</b><br><small>${fmt(r.date)}</small></td>
+  <td><div class="tt2" title="${esc(r.title)}">${esc(r.title)}</div><small><span class="${r.type==='รับ'?'in':'out'}">${esc(r.type)}</span> | ${esc(r.dept)}</small></td>
+  <td class="c"><span class="st${s}">${esc(r.status)}</span></td><td class="c">${f?`<div class="ac">${f}</div>`:'<span class="mut">-</span>'}</td><td class="r nw">${acts(r)}</td></tr>`};
+function render(){
+  const pages=Math.max(1,Math.ceil(view.length/PER));page=Math.min(Math.max(1,page),pages);
+  const rows=view.slice((page-1)*PER,page*PER);
+  $('pg').textContent=page+'/'+pages;
+  $('tb').innerHTML=rows.length?rows.map(rowHtml).join(''):'<tr><td colspan="5" class="empty">ไม่พบเอกสารที่ตรงกับเงื่อนไข</td></tr>';
+}
+function stats(){
+  const cy=String(new Date().getFullYear()),years=[...new Set([cy,...all.map(r=>r.date.slice(0,4)).filter(Boolean)])].sort().reverse();
+  $('yr').innerHTML=years.map(y=>`<option value="${y}">พ.ศ. ${+y+543}</option>`).join('')+'<option value="">ทุกปี</option>';$('yr').value=ysel;
+  let i=0,o=0,done=0,live=0;const m={},Y={};
+  all.forEach(r=>{const t=r.type==='รับ'?0:1,y=r.date.slice(0,4);
+    (m[r.date.slice(0,7)]??=[0,0])[t]++;(Y[y]??=[0,0])[t]++;
+    if(ysel&&y!==ysel)return;t?o++:i++;if(r.status!==CANCEL){live++;if(r.status===DONE)done++}});
+  const pct=live?Math.round(done/live*100):0;
+  $('ring').style.setProperty('--p',pct);$('rp').textContent=pct+'%';$('ring').setAttribute('aria-label','ดำเนินการแล้ว '+pct+' เปอร์เซ็นต์');
+  $('nA').textContent=(i+o).toLocaleString();$('nI').textContent=i.toLocaleString();$('nO').textContent=o.toLocaleString();
+  $('ct').textContent=ysel?'สถิติรายเดือน ปี '+(+ysel+543):'สถิติรายปี';
+  const cols=ysel?MON.map((l,k)=>[l,...(m[ysel+'-'+String(k+1).padStart(2,'0')]||[0,0])]):years.slice(0,8).reverse().map(y=>[String(+y+543),...(Y[y]||[0,0])]);
+  if(msel==null||msel>=cols.length){
+    if(ysel===cy)msel=new Date().getMonth();
+    else{msel=cols.length-1;for(let k=cols.length-1;k>=0;k--)if(cols[k][1]+cols[k][2]){msel=k;break}}
+  }
+  const mx=Math.max(1,...cols.flatMap(c=>[c[1],c[2]]));
+  $('bars').innerHTML=cols.map(([l,a,b],k)=>`<button class="m${k===msel?' on':''}" data-k="${k}" data-t="${a+b}" aria-label="${l} รับ ${a} ส่ง ${b}"><div class="pr"><i class="a" style="height:${a/mx*100}%"></i><i class="b" style="height:${b/mx*100}%"></i></div><small>${l}</small></button>`).join('');
+}
+$('yr').onchange=()=>{ysel=$('yr').value;msel=null;stats()};
+$('bars').onclick=e=>{const b=e.target.closest('.m');if(!b)return;msel=+b.dataset.k;$$('#bars .m').forEach(x=>x.classList.toggle('on',x===b))};
+$('tiles').onclick=e=>{const b=e.target.closest('.tile');if(!b)return;fl.t=b.dataset.t;$$('.tile').forEach(x=>x.classList.toggle('on',x===b));filter()};
+$('chips').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;fl.s=b.dataset.s;$$('.chip').forEach(x=>x.classList.toggle('on',x===b));filter()};
+$('q').oninput=e=>{clearTimeout(tq);tq=setTimeout(()=>{fl.q=e.target.value.trim().toLowerCase();filter()},200)};
+$('pv').onclick=()=>{page--;render()};$('nx').onclick=()=>{page++;render()};
+$('list').onclick=e=>{
+  const b=e.target.closest('[data-a]');if(!b)return;
+  const it=all.find(x=>x.docNo===b.dataset.no);if(it)({stamp,edit,del})[b.dataset.a](it);
+};
+
+// ---------- ฟอร์ม ----------
+function fetchNo(){
+  if(editNo)return;const t=typeVal();$('no').value='กำลังสร้าง...';
+  api('getNextDocNo',t).then(n=>{if(!editNo&&typeVal()===t)$('no').value=n}).catch(()=>$('no').value='ข้อผิดพลาด');
+}
+const FN='แนบไฟล์ PDF / รูปภาพ (ไม่เกิน 5MB)';
+$('df').onchange=e=>{
+  if(e.target.name==='type')fetchNo();
+  if(e.target.id==='fi'){const f=e.target.files[0];$('fn').textContent=f?f.name:FN;$('fg').classList.toggle('has',!!f)}
+};
+function resetForm(){
+  editNo=null;$('df').reset();$('ft').textContent='ลงทะเบียนเอกสาร';$('bst').textContent='บันทึกข้อมูล';
+  $('stg').classList.add('hide');$('fg').classList.remove('hide','has');$('bc').classList.add('hide');$('fn').textContent=FN;
+  $$('input[name=type]').forEach(r=>r.disabled=false);
+  $('dd').valueAsDate=new Date();fetchNo();
+}
+$('bc').onclick=resetForm;
+$('fab').onclick=()=>{$('form').scrollIntoView({behavior:'smooth'});setTimeout(()=>$('ti').focus({preventScroll:true}),400)};
+function edit(it){
+  editNo=it.docNo;$('ft').textContent='แก้ไขเอกสาร';$('bst').textContent='อัปเดตข้อมูล';
+  $('no').value=it.docNo;$('dd').value=it.date;$('ti').value=it.title;$('de').value=it.dept;$('st').value=it.status;
+  $$('input[name=type]').forEach(r=>{r.checked=r.value===it.type;r.disabled=true});
+  $('stg').classList.remove('hide');$('fg').classList.add('hide');$('bc').classList.remove('hide');
+  $('form').scrollIntoView({behavior:'smooth'});
+}
+const readFile=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(f)});
+$('df').onsubmit=async e=>{
+  e.preventDefault();const b=$('bs');if(b.disabled)return;
+  const f={doc_date:$('dd').value,title:$('ti').value.trim(),dept:$('de').value.trim(),type:typeVal(),status:$('st').value};
+  b.disabled=true;
+  try{
+    let r;
+    if(editNo){f.doc_no=editNo;r=await act('updateDocument',f)}
+    else{
+      const file=$('fi').files[0];
+      if(file){if(file.size>5*1048576)throw new Error('ไฟล์ใหญ่เกิน 5MB');f.fileData=await readFile(file);f.fileName=file.name}
+      r=await act('saveDocument',f);
+    }
+    toast(r.message,'ok');resetForm();loadData();
+  }catch(er){fail(er)}finally{b.disabled=false}
+};
+async function del(it){
+  if(!await ask('ยกเลิกเอกสารนี้?','ต้องการยกเลิกเอกสารเลขที่ '+it.docNo+' ใช่หรือไม่','ยกเลิกเอกสาร'))return;
+  try{toast((await act('deleteDocument',it.docNo)).message,'ok');loadData()}catch(e){fail(e)}
+}
+
+// ---------- พิมพ์ (รายงาน / ตราปั๊ม แยกกัน) ----------
+function doPrint(mode,size){
+  $('pgStyle').textContent=mode==='stamp'?'@page{size:'+size+';margin:1cm}':'@page{size:'+size+';margin:12mm 12mm 16mm;@bottom-center{content:"หน้า " counter(page) " / " counter(pages);font:10pt Sarabun,sans-serif;color:#555}}';
+  document.body.dataset.print=mode;
+  setTimeout(()=>window.print(),60);
+}
+addEventListener('afterprint',()=>delete document.body.dataset.print);
+function stamp(it){
+  $('sl').textContent=it.type==='รับ'?'เลขรับ':'เลขส่ง';$('sn').textContent=it.docNo;$('sd').textContent=fmt(it.date);
+  doPrint('stamp','A4 portrait');
+}
+$('bp').onclick=()=>$('dp').showModal();
+$('go').onclick=async()=>{
+  const f={type:$('rt').value,startDate:$('rs').value,endDate:$('re').value};
+  $('dp').close();
+  try{
+    const d=await api('getReportData',f);
+    if(!d.length)return toast('ไม่พบข้อมูลตามเงื่อนไขที่ระบุ');
+    $('pb').innerHTML=d.map((r,i)=>`<tr><td class="c">${i+1}</td><td class="c">${esc(r.docNo)}</td><td class="c">${fmt(r.date)}</td><td>${esc(r.title)}</td><td>${esc(r.dept)}</td><td class="c">${esc(r.type)}</td><td class="c">${esc(r.status)}</td></tr>`).join('');
+    $('ptt').textContent=f.type==='รับ'?'ทะเบียนหนังสือรับ':f.type==='ส่ง'?'ทะเบียนหนังสือส่ง':'ทะเบียนคุมหนังสือสารบรรณ';
+    $('psub').textContent='ช่วงวันที่: '+(fmt(f.startDate)||'ทั้งหมด')+' ถึง '+(fmt(f.endDate)||'ทั้งหมด');
+    const nIn=d.filter(r=>r.type==='รับ').length;
+    $('psum').textContent='รวมทั้งสิ้น '+d.length+' รายการ'+(f.type==='ทั้งหมด'?' (รับ '+nIn+' / ส่ง '+(d.length-nIn)+')':'');
+    $('pby').textContent='พิมพ์โดย '+user.name+' เมื่อ '+new Date().toLocaleString('th-TH',{dateStyle:'short',timeStyle:'short'});
+    $('printArea').className=$('ro').value.includes('portrait')?'pvp':'lsp';
+    doPrint('report',$('ro').value);
+  }catch(e){fail(e)}
+};
+
+// ---------- ประวัติ ----------
+$('bh').onclick=async()=>{
+  $('hb').innerHTML='<tr><td class="empty">กำลังโหลด...</td></tr>';$('dh').showModal();
+  try{
+    const d=await api('getLoginHistory');
+    $('hb').innerHTML=d.length?d.map(r=>`<tr><td class="nw">${esc(r.timestamp)}</td><td><b>${esc(r.name||r.username)}</b></td><td class="c"><span class="${r.status==='เข้าสู่ระบบสำเร็จ'?'st1':'st0'}">${esc(r.status)}</span></td></tr>`).join(''):'<tr><td class="empty">ไม่มีประวัติการใช้งาน</td></tr>';
+  }catch(e){$('dh').close();fail(e)}
+};
+if('serviceWorker' in navigator&&location.protocol==='https:'&&!/google(usercontent)?\.com$/.test(location.hostname))
+  addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+</script>
+</body>
+</html>
