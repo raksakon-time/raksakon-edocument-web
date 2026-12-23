@@ -16,4 +16,4 @@
 ## ตั้งค่า
 1. ใน Apps Script: Deploy → Manage deployments → แก้ไข → Version: New version
    ตั้ง **Execute as: Me** และ **Who has access: Anyone**
-2. คัดลอกลิงก์ Web app ที่ลงท้าย `/exec` มาใส่ใน `index.html` ที่บรรทัด `const API_URL='';`
+2. ลิงก์ Web app (`/exec`) ตั้งไว้ใน `index.html` ที่บรรทัด `const API_URL=` ถ้าสร้าง deployment ใหม่ (ลิงก์เปลี่ยน) ต้องแก้บรรทัดนี้ด้วย

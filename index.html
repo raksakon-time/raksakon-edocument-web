@@ -383,7 +383,7 @@ function ask(title,text,okText){$('cT').textContent=title;$('cX').textContent=te
 // ---------- เรียก backend (แนบ token อัตโนมัติ) ----------
 /* ลิงก์ Web app (ลงท้าย /exec) ใช้เมื่อเปิดหน้านี้จาก GitHub Pages
    ถ้าเปิดผ่านลิงก์ Apps Script โดยตรง ระบบเรียกเซิร์ฟเวอร์เองโดยไม่ใช้ค่านี้ */
-const API_URL='';
+const API_URL='https://script.google.com/macros/s/AKfycby-LRHQcUkikUupap6bY-QpwrswvGxFKxvLckO4oUCrASt6ARKAxp1F1fKPutjf6qQ1/exec';
 const inGAS=()=>!!(window.google&&google.script&&google.script.run);
 function run(fn,...a){
   if(inGAS())return new Promise((ok,no)=>google.script.run.withSuccessHandler(ok).withFailureHandler(no)[fn](...a));
